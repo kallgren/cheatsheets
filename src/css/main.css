@@ -41,8 +41,17 @@
   }
 
   .breadcrumb {
-    @apply mx-auto mb-4 flex max-w-5xl flex-wrap items-center gap-x-2 text-sm
-      font-semibold text-heading;
+    @apply mx-auto mb-4 flex min-h-5 max-w-5xl flex-wrap items-center gap-x-2
+      text-sm font-semibold text-heading;
+  }
+
+  .breadcrumb-item,
+  .breadcrumb a {
+    @apply inline-flex items-center;
+  }
+
+  .breadcrumb-icon {
+    @apply size-4;
   }
 
   .breadcrumb-item + .breadcrumb-item::before {
