@@ -30,7 +30,7 @@
                     fields))))
 
 (def ^:private gist-pattern
-  #"^https?://gist\.github(?:usercontent)?\.com/([^/?#\s]+)/([^/?#\s]+)")
+  #"^(?:https?://)?gist\.github(?:usercontent)?\.com/([^/?#\s]+)/([^/?#\s]+)")
 
 (defn raw-url [s]
   (when-let [[_ user id] (re-find gist-pattern (str/trim (str s)))]

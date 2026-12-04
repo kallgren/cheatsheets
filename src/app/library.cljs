@@ -1,5 +1,6 @@
 (ns app.library
-  (:require [clojure.string :as str]))
+  (:require [app.unicode :as unicode]
+            [clojure.string :as str]))
 
 (defn- heading [line]
   (when-let [[_ hashes text] (re-matches #"^(#{1,2})[ \t]+(.*?)[ \t]*$" line)]
@@ -8,15 +9,15 @@
 (defn- last-index [v]
   (dec (count v)))
 
-(defn- add-line [cats line]
+(defn- add-line [categories line]
   (let [[level title] (heading line)
-        sheets-path  [(last-index cats) :sheets]]
+        sheets-path  [(last-index categories) :sheets]]
     (cond
-      (= 1 level) (conj cats {:name title :sheets []})
-      (empty? cats) cats
-      (= 2 level) (update-in cats sheets-path conj {:name title :lines []})
-      (empty? (get-in cats sheets-path)) cats
-      :else (update-in cats (conj sheets-path (last-index (get-in cats sheets-path)) :lines)
+      (= 1 level) (conj categories {:name title :sheets []})
+      (empty? categories) categories
+      (= 2 level) (update-in categories sheets-path conj {:name title :lines []})
+      (empty? (get-in categories sheets-path)) categories
+      :else (update-in categories (conj sheets-path (last-index (get-in categories sheets-path)) :lines)
                        conj line))))
 
 (defn- finish-sheet [{:keys [name lines]}]
@@ -28,10 +29,20 @@
        (filter (comp seq :sheets))
        (mapv #(update % :sheets (partial mapv finish-sheet)))))
 
+(def ^:private emoji
+  (js/RegExp.
+   (str "[#*0-9]\\uFE0F?\\u20E3"
+        "|\\p{Regional_Indicator}+"
+        "|\\p{Extended_Pictographic}[\\uFE0E\\uFE0F\\p{Emoji_Modifier}\\u{E0020}-\\u{E007F}]*"
+        "(?:\\u200D\\p{Extended_Pictographic}[\\uFE0E\\uFE0F\\p{Emoji_Modifier}]*)*")
+   "gu"))
+
 (defn- slug [title position]
-  (let [s (-> (.normalize (str/trim title) "NFC")
+  (let [s (-> (unicode/nfc (str/trim title))
+              (str/replace emoji "-")
+              (str/replace (js/RegExp. "[\\uFE0E\\uFE0F\\u200C\\u200D]" "gu") "")
               str/lower-case
-              (str/replace (js/RegExp. "[^\\p{L}\\p{N}]+" "gu") "-")
+              (str/replace (js/RegExp. "[^\\p{L}\\p{M}\\p{N}]+" "gu") "-")
               (str/replace #"^-+|-+$" ""))]
     (if (str/blank? s) (str position) s)))
 
@@ -50,10 +61,10 @@
 
 (def ^:private home-crumb {:name "Home" :href "#/"})
 
-(defn- home-screen [cats]
+(defn- home-screen [categories]
   {:screen     :home
    :breadcrumb []
-   :tiles      (tiles cats)})
+   :tiles      (tiles categories)})
 
 (defn- category-screen [{:keys [name slug sheets]}]
   {:screen     :category
@@ -68,21 +79,11 @@
    :breadcrumb [home-crumb {:name (:name category) :href (href (:slug category))} {:name name}]})
 
 (defn screen [text route]
-  (let [cats       (with-slugs (categories text))
-        [c s & more] route
-        category   (by-slug cats c)
-        sheet      (when (and category s) (by-slug (with-slugs (:sheets category)) s))]
+  (let [all-categories (with-slugs (categories text))
+        [c s & more]   route
+        category       (by-slug all-categories c)
+        sheet          (when (and category s) (by-slug (with-slugs (:sheets category)) s))]
     (cond
       (and category (nil? s)) (category-screen category)
       (and sheet (empty? more)) (sheet-screen category sheet)
-      :else (home-screen cats))))
-
-(defn- decode [segment]
-  (.normalize (try (js/decodeURIComponent segment)
-                   (catch :default _ segment))
-              "NFC"))
-
-(defn hash->route [hash]
-  (->> (str/split (str/replace hash #"^#?/?" "") #"/")
-       (remove str/blank?)
-       (mapv decode)))
+      :else (home-screen all-categories))))

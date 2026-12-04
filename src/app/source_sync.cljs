@@ -2,18 +2,19 @@
   (:require [app.config :as config]
             [app.library :as library]))
 
-(defn start [{:keys [config cache demo]}]
+(defn initial-state [{:keys [config cache demo]}]
   (cond
-    (:gist-url config) {:view :home :source :gist :text (or cache demo)}
-    (:demo? config)    {:view :home :source :demo :text demo}
-    :else              {:view :paste}))
+    (and (:gist-url config) cache) {:prompt? false :source :gist :shows :gist :text cache}
+    (:gist-url config)             {:prompt? false :source :gist :shows :demo :text demo}
+    (:demo? config)                {:prompt? false :source :demo :shows :demo :text demo}
+    :else                          {:prompt? true :source :none :shows :demo :text demo}))
 
 (defn choose-demo [config]
   (-> config (dissoc :gist-url) (assoc :demo? true)))
 
-(defn paste-target [input]
+(defn resolve-paste [input]
   (if-let [url (config/raw-url input)]
-    {:fetch url}
+    {:url url}
     {:error "That isn't a gist URL. Paste the gist page link or a raw file link."}))
 
 (defn- outcome-error [{:keys [ok? error status text]}]
@@ -33,11 +34,9 @@
     {:config (-> config (dissoc :demo?) (assoc :gist-url url))
      :cache  (:text outcome)}))
 
-(defn revalidate-url [config]
-  (:gist-url config))
-
 (defn revalidate [{:keys [config url outcome]}]
-  (cond
-    (not= url (revalidate-url config)) {}
-    (outcome-error outcome)            {:log (outcome-error outcome)}
-    :else                              {:show (:text outcome) :cache (:text outcome)}))
+  (if (= url (:gist-url config))
+    (if-let [error (outcome-error outcome)]
+      {:log error}
+      {:cache (:text outcome)})
+    {}))

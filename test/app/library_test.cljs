@@ -53,6 +53,21 @@
   (is (= ["#/cleaning-day"]
          (home-hrefs "# 🧹 Cleaning 🧽 Day ✨\n## A\n"))))
 
+(deftest slugs-drop-keycap-emoji-whole
+  (is (= ["#/steps" "#/a-b"]
+         (home-hrefs "# 1️⃣ Steps\n## A\n# A #️⃣ B\n## B\n"))))
+
+(deftest slugs-drop-variation-selectors-skin-tones-flags-and-zwj-sequences
+  (is (= ["#/love" "#/good" "#/sweden" "#/family"]
+         (home-hrefs (str "# ❤️ Love\n## A\n"
+                          "# 👍🏽 Good\n## B\n"
+                          "# 🇸🇪 Sweden\n## C\n"
+                          "# 👨‍👩‍👧 Family\n## D\n")))))
+
+(deftest slugs-keep-combining-marks-on-their-letters
+  (is (= ["#/हिन्दी" "#/தமிழ்-சமையல்"]
+         (home-hrefs "# हिन्दी\n## A\n# தமிழ் சமையல்\n## B\n"))))
+
 (deftest slugs-keep-swedish-letters-and-lowercase-them
   (is (= ["#/städning" "#/kök-och-tvätt"]
          (home-hrefs "# Städning\n## A\n# KÖK och Tvätt\n## B\n"))))
@@ -104,11 +119,3 @@
   (is (= "First body."
          (:body (library/screen "# Cleaning\n## Kitchen\nFirst body.\n## kitchen!\nSecond body.\n"
                                 ["cleaning" "kitchen"])))))
-
-(deftest hashes-parse-into-routes
-  (is (= [] (library/hash->route "")))
-  (is (= [] (library/hash->route "#/")))
-  (is (= ["städning"] (library/hash->route "#/städning")))
-  (is (= ["städning" "kök"] (library/hash->route "#/st%C3%A4dning/k%C3%B6k/")))
-  (is (= ["%E0%A4%A"] (library/hash->route "#/%E0%A4%A")))
-  (is (= ["städning"] (library/hash->route "#/sta\u0308dning"))))

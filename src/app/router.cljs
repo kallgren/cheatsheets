@@ -1,9 +1,9 @@
 (ns app.router
-  (:require [app.library :as library]
+  (:require [app.route :as route]
             [uix.core :as uix]))
 
 (defn- current-route []
-  (library/hash->route js/location.hash))
+  (route/hash->route js/location.hash))
 
 (defn use-route []
   (let [[route set-route!] (uix/use-state current-route)]

@@ -36,29 +36,30 @@
 
 (def demo "# Demo\n## Sheet\nBody.\n")
 
-(deftest with-no-config-the-paste-prompt-shows
-  (is (= {:view :paste} (sync/start {:config {} :cache nil :demo demo}))))
+(deftest with-no-config-the-paste-prompt-shows-above-the-demo-sheets
+  (is (= {:prompt? true :source :none :shows :demo :text demo}
+         (sync/initial-state {:config {} :cache nil :demo demo}))))
 
 (deftest with-demo-chosen-the-demo-sheets-show
-  (is (= {:view :home :source :demo :text demo}
-         (sync/start {:config {:demo? true} :cache sheets :demo demo}))))
+  (is (= {:prompt? false :source :demo :shows :demo :text demo}
+         (sync/initial-state {:config {:demo? true} :cache sheets :demo demo}))))
 
 (deftest with-a-gist-connected-the-cached-text-shows
-  (is (= {:view :home :source :gist :text sheets}
-         (sync/start {:config {:gist-url raw} :cache sheets :demo demo}))))
+  (is (= {:prompt? false :source :gist :shows :gist :text sheets}
+         (sync/initial-state {:config {:gist-url raw} :cache sheets :demo demo}))))
 
-(deftest with-a-gist-connected-but-no-cache-the-demo-sheets-show
-  (is (= {:view :home :source :gist :text demo}
-         (sync/start {:config {:gist-url raw} :cache nil :demo demo}))))
+(deftest with-a-gist-connected-but-no-cache-the-demo-sheets-show-as-demo-sheets
+  (is (= {:prompt? false :source :gist :shows :demo :text demo}
+         (sync/initial-state {:config {:gist-url raw} :cache nil :demo demo}))))
 
 (deftest choosing-demo-content-remembers-the-choice-and-drops-any-gist
   (is (= {:demo? true} (sync/choose-demo {:gist-url raw}))))
 
 (deftest a-pasted-gist-url-is-fetched-at-its-raw-latest-url
-  (is (= {:fetch raw} (sync/paste-target "https://gist.github.com/me/abc123/"))))
+  (is (= {:url raw} (sync/resolve-paste "https://gist.github.com/me/abc123/"))))
 
 (deftest a-pasted-non-gist-url-is-an-error-and-is-not-fetched
-  (let [result (sync/paste-target "https://example.com/cheatsheets.md")]
+  (let [result (sync/resolve-paste "https://example.com/cheatsheets.md")]
     (is (string? (:error result)))
     (is (= #{:error} (set (keys result))))))
 
@@ -67,8 +68,8 @@
 (defn- revalidating [outcome]
   (sync/revalidate {:config {:gist-url raw} :url raw :outcome outcome}))
 
-(deftest a-background-fetch-with-categories-replaces-the-shown-text-and-the-cache
-  (is (= {:show fresh :cache fresh}
+(deftest a-background-fetch-with-categories-replaces-the-cached-text
+  (is (= {:cache fresh}
          (revalidating {:ok? true :text fresh}))))
 
 (defn- kept-and-logged? [decision]
@@ -84,13 +85,6 @@
 
 (deftest a-background-fetch-without-any-category-keeps-the-shown-text-and-cache-and-logs
   (is (kept-and-logged? (revalidating {:ok? true :text "Just prose.\n# Empty\n"}))))
-
-(deftest a-connected-gist-is-revalidated-at-its-url
-  (is (= raw (sync/revalidate-url {:gist-url raw}))))
-
-(deftest demo-content-or-no-source-is-never-revalidated
-  (is (nil? (sync/revalidate-url {:demo? true})))
-  (is (nil? (sync/revalidate-url {}))))
 
 (deftest a-background-fetch-for-a-source-no-longer-connected-is-ignored
   (let [other "https://gist.githubusercontent.com/me/other/raw/cheatsheets.md"]

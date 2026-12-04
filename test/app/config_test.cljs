@@ -25,9 +25,16 @@
   (is (= "https://gist.githubusercontent.com/me/abc123/raw/cheatsheets.md"
          (config/raw-url "  https://gist.github.com/me/abc123\n"))))
 
+(deftest a-pasted-url-without-a-scheme-still-reduces-to-the-raw-latest-url
+  (is (= "https://gist.githubusercontent.com/me/abc123/raw/cheatsheets.md"
+         (config/raw-url "gist.github.com/me/abc123")))
+  (is (= "https://gist.githubusercontent.com/me/abc123/raw/cheatsheets.md"
+         (config/raw-url "gist.githubusercontent.com/me/abc123/raw/cheatsheets.md"))))
+
 (deftest a-url-that-is-not-a-gist-has-no-raw-url
   (is (nil? (config/raw-url "https://example.com/me/abc123")))
   (is (nil? (config/raw-url "gist.github.com/me")))
+  (is (nil? (config/raw-url "notgist.github.com/me/abc123")))
   (is (nil? (config/raw-url "https://gist.github.com/me")))
   (is (nil? (config/raw-url "")))
   (is (nil? (config/raw-url nil))))
