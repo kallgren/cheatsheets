@@ -61,13 +61,21 @@
    :breadcrumb [home-crumb {:name name}]
    :tiles      (tiles (with-slugs sheets) slug)})
 
+(defn- sheet-screen [category {:keys [name body]}]
+  {:screen     :sheet
+   :title      name
+   :body       body
+   :breadcrumb [home-crumb {:name (:name category) :href (href (:slug category))} {:name name}]})
+
 (defn screen [text route]
-  (let [cats     (with-slugs (categories text))
-        [c & more] route
-        category (by-slug cats c)]
-    (if (and category (empty? more))
-      (category-screen category)
-      (home-screen cats))))
+  (let [cats       (with-slugs (categories text))
+        [c s & more] route
+        category   (by-slug cats c)
+        sheet      (when (and category s) (by-slug (with-slugs (:sheets category)) s))]
+    (cond
+      (and category (nil? s)) (category-screen category)
+      (and sheet (empty? more)) (sheet-screen category sheet)
+      :else (home-screen cats))))
 
 (defn- decode [segment]
   (.normalize (try (js/decodeURIComponent segment)
