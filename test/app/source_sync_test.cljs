@@ -61,3 +61,42 @@
   (let [result (sync/paste-target "https://example.com/cheatsheets.md")]
     (is (string? (:error result)))
     (is (= #{:error} (set (keys result))))))
+
+(def fresh "# Washing\n## Towels\n60 degrees.\n")
+
+(defn- revalidating [outcome]
+  (sync/revalidate {:config {:gist-url raw} :url raw :outcome outcome}))
+
+(deftest a-background-fetch-with-categories-replaces-the-shown-text-and-the-cache
+  (is (= {:show fresh :cache fresh}
+         (revalidating {:ok? true :text fresh}))))
+
+(defn- kept-and-logged? [decision]
+  (and (= #{:log} (set (keys decision))) (string? (:log decision))))
+
+(deftest a-background-network-failure-keeps-the-shown-text-and-cache-and-logs
+  (is (kept-and-logged? (revalidating {:ok? false :error :network}))))
+
+(deftest a-background-404-keeps-the-shown-text-and-cache-and-logs-the-status
+  (let [decision (revalidating {:ok? false :error :http :status 404})]
+    (is (kept-and-logged? decision))
+    (is (re-find #"404" (:log decision)))))
+
+(deftest a-background-fetch-without-any-category-keeps-the-shown-text-and-cache-and-logs
+  (is (kept-and-logged? (revalidating {:ok? true :text "Just prose.\n# Empty\n"}))))
+
+(deftest a-connected-gist-is-revalidated-at-its-url
+  (is (= raw (sync/revalidate-url {:gist-url raw}))))
+
+(deftest demo-content-or-no-source-is-never-revalidated
+  (is (nil? (sync/revalidate-url {:demo? true})))
+  (is (nil? (sync/revalidate-url {}))))
+
+(deftest a-background-fetch-for-a-source-no-longer-connected-is-ignored
+  (let [other "https://gist.githubusercontent.com/me/other/raw/cheatsheets.md"]
+    (is (= {} (sync/revalidate {:config  {:gist-url other}
+                                :url     raw
+                                :outcome {:ok? true :text fresh}})))
+    (is (= {} (sync/revalidate {:config  {:demo? true}
+                                :url     raw
+                                :outcome {:ok? true :text fresh}})))))

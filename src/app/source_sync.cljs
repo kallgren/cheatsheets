@@ -32,3 +32,12 @@
     {:error error}
     {:config (-> config (dissoc :demo?) (assoc :gist-url url))
      :cache  (:text outcome)}))
+
+(defn revalidate-url [config]
+  (:gist-url config))
+
+(defn revalidate [{:keys [config url outcome]}]
+  (cond
+    (not= url (revalidate-url config)) {}
+    (outcome-error outcome)            {:log (outcome-error outcome)}
+    :else                              {:show (:text outcome) :cache (:text outcome)}))

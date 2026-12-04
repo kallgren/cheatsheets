@@ -1,5 +1,6 @@
 (ns app.core
   (:require [app.library :as library]
+            [app.revalidate :as revalidate]
             [app.router :as router]
             [app.source-sync :as sync]
             [app.source-view :as source-view]
@@ -36,6 +37,7 @@
         [config set-config!] (uix/use-state storage/read-config)
         [cache set-cache!] (uix/use-state storage/read-cache)
         [pasting? set-pasting!] (uix/use-state false)
+        _ (revalidate/use-revalidate {:config config :on-show set-cache!})
         {:keys [view source text]} (sync/start {:config config :cache cache :demo demo})
         on-done (fn [result]
                   (storage/write-config! (:config result))
