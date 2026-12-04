@@ -57,6 +57,59 @@
   .tile-label {
     @apply text-center font-bold text-label text-label-fluid;
   }
+
+  .sheet {
+    @apply mx-auto max-w-prose;
+  }
+
+  .sheet-title {
+    @apply mb-4 text-2xl font-bold text-label;
+  }
+
+  .sheet-body {
+    @apply text-lg leading-relaxed text-label;
+  }
+
+  .sheet-body > * + * {
+    @apply mt-4;
+  }
+
+  .sheet-body :is(h3, h4, h5, h6) {
+    @apply mt-6 font-bold text-heading;
+  }
+
+  .sheet-body h3 {
+    @apply text-xl;
+  }
+
+  .sheet-body strong {
+    @apply font-bold;
+  }
+
+  .sheet-body em {
+    @apply italic;
+  }
+
+  .sheet-body ul {
+    @apply list-disc pl-6;
+  }
+
+  .sheet-body ol {
+    @apply list-decimal pl-6;
+  }
+
+  .sheet-body li + li {
+    @apply mt-1;
+  }
+
+  .sheet-body li::marker {
+    @apply text-muted;
+  }
+
+  .sheet-body a {
+    @apply font-semibold underline decoration-edge underline-offset-4
+      hover:decoration-label;
+  }
 }
 
 @utility text-label-fluid {

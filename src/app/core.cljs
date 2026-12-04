@@ -2,6 +2,7 @@
   (:require [app.library :as library]
             [app.revalidate :as revalidate]
             [app.router :as router]
+            [app.sheet :as sheet]
             [app.source-sync :as sync]
             [app.source-view :as source-view]
             [app.storage :as storage]
@@ -51,11 +52,13 @@
                                    :on-done   on-done
                                    :on-cancel (when pasting? #(set-pasting! false))})
       (let [screen (library/screen text route)]
-        ($ grid-screen
-           (cond-> screen
-             (= :home (:screen screen))
-             (assoc :footer ($ source-view/footer {:source  source
-                                                   :on-open #(set-pasting! true)}))))))))
+        (case (:screen screen)
+          :sheet ($ sheet/sheet-screen screen ($ breadcrumb-nav {:crumbs (:breadcrumb screen)}))
+          ($ grid-screen
+             (cond-> screen
+               (= :home (:screen screen))
+               (assoc :footer ($ source-view/footer {:source  source
+                                                     :on-open #(set-pasting! true)})))))))))
 
 (defonce root
   (uix.dom/create-root (js/document.getElementById "app")))

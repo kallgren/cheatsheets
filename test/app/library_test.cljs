@@ -82,6 +82,15 @@
   (is (= (library/screen two-categories [])
          (library/screen two-categories ["nope"]))))
 
+(deftest sheet-route-shows-its-body-with-a-breadcrumb-to-home-and-its-category
+  (is (= {:screen     :sheet
+          :title      "Bad & dusch"
+          :body       "Scrub."
+          :breadcrumb [{:name "Home" :href "#/"}
+                       {:name "🧹 Städning" :href "#/städning"}
+                       {:name "Bad & dusch"}]}
+         (library/screen two-categories ["städning" "bad-dusch"]))))
+
 (deftest unresolvable-deeper-routes-render-home
   (is (= :home (:screen (library/screen two-categories ["städning" "nope"]))))
   (is (= :home (:screen (library/screen two-categories ["städning" "kök" "extra"])))))
@@ -90,6 +99,11 @@
   (is (= ["First"]
          (map :name (:tiles (library/screen "# Cleaning\n## First\n# cleaning!\n## Second\n"
                                             ["cleaning"]))))))
+
+(deftest duplicate-cheat-sheet-slugs-resolve-to-the-first-in-document-order
+  (is (= "First body."
+         (:body (library/screen "# Cleaning\n## Kitchen\nFirst body.\n## kitchen!\nSecond body.\n"
+                                ["cleaning" "kitchen"])))))
 
 (deftest hashes-parse-into-routes
   (is (= [] (library/hash->route "")))
