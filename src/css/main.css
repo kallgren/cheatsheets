@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+/* Palette ported by hand from OnTop's src/css/main.css (light/beige only). */
+@theme {
+  --color-page: #e8e1d1;          /* warm beige page */
+  --color-surface: #eee8da;       /* tile face */
+  --color-surface-hover: #fdfbf6; /* near-white hover */
+  --color-edge: #c6bba0;          /* tile border (resting) */
+  --color-label: #36322a;         /* tile label, body text */
+  --color-heading: #9b8f73;       /* headings, breadcrumb */
+  --color-muted: #9a917b;         /* de-emphasised text */
+}
+
+@layer base {
+  body {
+    background: var(--color-page);
+    color: var(--color-label);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@layer components {
+  /* Beige page background, for any full-screen container. */
+  .page {
+    @apply min-h-screen bg-page text-label;
+  }
+
+  /* Rounded tile, styled like OnTop's core task buttons. */
+  .tile {
+    @apply flex aspect-[2/1] w-full items-center justify-center overflow-hidden
+      rounded-2xl border-2 border-edge bg-surface px-6
+      cursor-pointer select-none touch-manipulation active:scale-[0.98]
+      transition-colors duration-100 hover:bg-surface-hover
+      [container-type:inline-size];
+  }
+
+  .tile-label {
+    @apply text-center font-bold text-label text-label-fluid;
+  }
+}
+
+@utility text-label-fluid {
+  font-size: clamp(1.05rem, 7.5cqi, 2.1rem);
+}
