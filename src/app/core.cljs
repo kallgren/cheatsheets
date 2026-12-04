@@ -1,5 +1,6 @@
 (ns app.core
   (:require [app.library :as library]
+            [app.router :as router]
             [app.source-sync :as sync]
             [app.source-view :as source-view]
             [app.storage :as storage]
@@ -9,19 +10,30 @@
 
 (def demo-sheets (rc/inline "app/demo-content.md"))
 
-(defui tile [{:keys [name]}]
-  ($ :div {:class "tile"}
+(defui tile [{:keys [name href]}]
+  ($ :a {:class "tile" :href href}
      ($ :span {:class "tile-label"} name)))
 
-(defui home [{:keys [tiles footer]}]
+(defui breadcrumb-nav [{:keys [crumbs]}]
+  ($ :nav {:class "breadcrumb" :aria-label "Breadcrumb"}
+     (map-indexed (fn [i {:keys [name href]}]
+                    ($ :span {:key i :class "breadcrumb-item"}
+                       (if href
+                         ($ :a {:href href} name)
+                         ($ :span {:aria-current "page"} name))))
+                  crumbs)))
+
+(defui grid-screen [{:keys [title breadcrumb tiles footer]}]
   ($ :main {:class "page p-4 sm:p-6"}
-     ($ :h1 {:class "sr-only"} "Cheatsheets")
+     (when (seq breadcrumb) ($ breadcrumb-nav {:crumbs breadcrumb}))
+     ($ :h1 {:class "sr-only"} (or title "Cheatsheets"))
      ($ :div {:class "tile-grid"}
         (map-indexed (fn [i t] ($ tile (assoc t :key i))) tiles))
      footer))
 
 (defui app [{:keys [demo]}]
-  (let [[config set-config!] (uix/use-state storage/read-config)
+  (let [route (router/use-route)
+        [config set-config!] (uix/use-state storage/read-config)
         [cache set-cache!] (uix/use-state storage/read-cache)
         [pasting? set-pasting!] (uix/use-state false)
         {:keys [view source text]} (sync/start {:config config :cache cache :demo demo})
@@ -36,9 +48,12 @@
       ($ source-view/paste-prompt {:config    config
                                    :on-done   on-done
                                    :on-cancel (when pasting? #(set-pasting! false))})
-      ($ home (assoc (library/screen text [])
-                     :footer ($ source-view/footer {:source  source
-                                                    :on-open #(set-pasting! true)}))))))
+      (let [screen (library/screen text route)]
+        ($ grid-screen
+           (cond-> screen
+             (= :home (:screen screen))
+             (assoc :footer ($ source-view/footer {:source  source
+                                                   :on-open #(set-pasting! true)}))))))))
 
 (defonce root
   (uix.dom/create-root (js/document.getElementById "app")))
