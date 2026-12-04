@@ -28,6 +28,53 @@
        (filter (comp seq :sheets))
        (mapv #(update % :sheets (partial mapv finish-sheet)))))
 
-(defn screen [text _route]
-  {:screen :home
-   :tiles  (mapv #(select-keys % [:name]) (categories text))})
+(defn- slug [title position]
+  (let [s (-> (.normalize (str/trim title) "NFC")
+              str/lower-case
+              (str/replace (js/RegExp. "[^\\p{L}\\p{N}]+" "gu") "-")
+              (str/replace #"^-+|-+$" ""))]
+    (if (str/blank? s) (str position) s)))
+
+(defn- href [& slugs]
+  (str "#/" (str/join "/" slugs)))
+
+(defn- with-slugs [items]
+  (vec (map-indexed (fn [i item] (assoc item :slug (slug (:name item) (inc i)))) items)))
+
+(defn- by-slug [items s]
+  (some #(when (= s (:slug %)) %) items))
+
+(defn- tiles [items & parent-slugs]
+  (mapv (fn [{:keys [name slug]}] {:name name :href (apply href (concat parent-slugs [slug]))})
+        items))
+
+(def ^:private home-crumb {:name "Home" :href "#/"})
+
+(defn- home-screen [cats]
+  {:screen     :home
+   :breadcrumb []
+   :tiles      (tiles cats)})
+
+(defn- category-screen [{:keys [name slug sheets]}]
+  {:screen     :category
+   :title      name
+   :breadcrumb [home-crumb {:name name}]
+   :tiles      (tiles (with-slugs sheets) slug)})
+
+(defn screen [text route]
+  (let [cats     (with-slugs (categories text))
+        [c & more] route
+        category (by-slug cats c)]
+    (if (and category (empty? more))
+      (category-screen category)
+      (home-screen cats))))
+
+(defn- decode [segment]
+  (.normalize (try (js/decodeURIComponent segment)
+                   (catch :default _ segment))
+              "NFC"))
+
+(defn hash->route [hash]
+  (->> (str/split (str/replace hash #"^#?/?" "") #"/")
+       (remove str/blank?)
+       (mapv decode)))

@@ -40,6 +40,20 @@
       lg:grid-cols-4;
   }
 
+  .breadcrumb {
+    @apply mx-auto mb-4 flex max-w-5xl flex-wrap items-center gap-x-2 text-sm
+      font-semibold text-heading;
+  }
+
+  .breadcrumb-item + .breadcrumb-item::before {
+    @apply mr-2 text-muted;
+    content: "›";
+  }
+
+  .breadcrumb a {
+    @apply underline-offset-4 hover:underline;
+  }
+
   .tile-label {
     @apply text-center font-bold text-label text-label-fluid;
   }
