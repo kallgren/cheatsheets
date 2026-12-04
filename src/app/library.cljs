@@ -69,14 +69,14 @@
 (defn- category-screen [{:keys [name slug sheets]}]
   {:screen     :category
    :title      name
-   :breadcrumb [home-crumb {:name name}]
+   :breadcrumb [home-crumb]
    :tiles      (tiles (with-slugs sheets) slug)})
 
 (defn- sheet-screen [category {:keys [name body]}]
   {:screen     :sheet
    :title      name
    :body       body
-   :breadcrumb [home-crumb {:name (:name category) :href (href (:slug category))} {:name name}]})
+   :breadcrumb [home-crumb {:name (:name category) :href (href (:slug category))}]})
 
 (defn screen [text route]
   (let [all-categories (with-slugs (categories text))

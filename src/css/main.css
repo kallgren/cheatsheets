@@ -28,7 +28,7 @@
 
   /* Rounded tile, styled like OnTop's core task buttons. */
   .tile {
-    @apply flex aspect-[2/1] w-full items-center justify-center overflow-hidden
+    @apply flex aspect-[5/3] w-full items-center justify-center overflow-hidden
       rounded-2xl border-2 border-edge bg-surface px-6
       cursor-pointer select-none touch-manipulation active:scale-[0.98]
       transition-colors duration-100 hover:bg-surface-hover
@@ -36,13 +36,13 @@
   }
 
   .tile-grid {
-    @apply mx-auto grid max-w-5xl grid-cols-2 gap-3 md:grid-cols-3 md:gap-4
+    @apply mx-auto grid w-full max-w-5xl grid-cols-2 gap-3 md:grid-cols-3 md:gap-4
       lg:grid-cols-4;
   }
 
   .breadcrumb {
-    @apply mx-auto mb-4 flex min-h-5 max-w-5xl flex-wrap items-center gap-x-2
-      text-sm font-semibold text-heading;
+    @apply mx-auto mb-4 flex min-h-7 w-full max-w-5xl flex-wrap items-center
+      gap-x-2 text-lg font-semibold text-heading;
   }
 
   .breadcrumb-item,
@@ -51,7 +51,7 @@
   }
 
   .breadcrumb-icon {
-    @apply size-4;
+    @apply size-5;
   }
 
   .breadcrumb-item + .breadcrumb-item::before {
@@ -68,11 +68,19 @@
   }
 
   .sheet {
-    @apply mx-auto max-w-prose;
+    @apply mx-auto w-full max-w-prose;
   }
 
-  .sheet-title {
-    @apply mb-4 text-2xl font-bold text-label;
+  .page-title {
+    @apply mt-2 mb-6 text-center text-3xl font-bold text-label;
+  }
+
+  /* Home has no breadcrumb, so this fills the breadcrumb row and the
+     .page-title box: 16 + 56 + 40 = 28 + 16 + 8 + 36 + 24. That keeps the
+     home grid level with the category grid. */
+  .app-title {
+    @apply mt-4 mb-10 text-center text-4xl/14 font-bold tracking-wider
+      text-heading uppercase;
   }
 
   .sheet-body {
@@ -122,5 +130,5 @@
 }
 
 @utility text-label-fluid {
-  font-size: clamp(1.05rem, 7.5cqi, 2.1rem);
+  font-size: clamp(1.2rem, 8.5cqi, 2.4rem);
 }

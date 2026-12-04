@@ -27,7 +27,7 @@
                                     (if (:error result)
                                       (set-error! (:error result))
                                       (on-done result)))))))))]
-    ($ :section {:class "mx-auto mb-6 flex max-w-5xl justify-center rounded-2xl border-2 border-edge p-4 sm:p-6"}
+    ($ :section {:class "mx-auto mb-6 flex w-full max-w-5xl justify-center rounded-2xl border-2 border-edge p-4 sm:p-6"}
        ($ :form {:class "flex w-full max-w-md flex-col gap-4" :on-submit submit}
           ($ :h2 {:class "text-2xl font-bold"} "Connect your Cheat Sheets")
           ($ :label {:class "flex flex-col gap-2"}
@@ -65,7 +65,7 @@
 
 (defui footer [{:keys [source shows on-open]}]
   (let [open (fn [label] ($ :button {:type "button" :class "underline" :on-click on-open} label))]
-    ($ :footer {:class "mt-8 text-center text-sm text-muted"}
+    ($ :footer {:class "mt-auto self-end pt-8 pb-[env(safe-area-inset-bottom)] text-right text-sm text-muted"}
        (cond
          (= source :demo) ($ :<> "Demo content · " (open "Connect gist"))
          (= shows :demo)  ($ :<> "Demo content until your gist loads · " (open "Change source"))

@@ -83,7 +83,7 @@
 (deftest category-route-shows-its-cheat-sheet-tiles-in-document-order
   (is (= {:screen     :category
           :title      "🧹 Städning"
-          :breadcrumb [{:name "Home" :href "#/"} {:name "🧹 Städning"}]
+          :breadcrumb [{:name "Home" :href "#/"}]
           :tiles      [{:name "Kök" :href "#/städning/kök"}
                        {:name "Bad & dusch" :href "#/städning/bad-dusch"}
                        {:name "🧽" :href "#/städning/3"}]}
@@ -102,8 +102,7 @@
           :title      "Bad & dusch"
           :body       "Scrub."
           :breadcrumb [{:name "Home" :href "#/"}
-                       {:name "🧹 Städning" :href "#/städning"}
-                       {:name "Bad & dusch"}]}
+                       {:name "🧹 Städning" :href "#/städning"}]}
          (library/screen two-categories ["städning" "bad-dusch"]))))
 
 (deftest unresolvable-deeper-routes-render-home
