@@ -35,6 +35,11 @@
       [container-type:inline-size];
   }
 
+  .tile-grid {
+    @apply mx-auto grid max-w-5xl grid-cols-2 gap-3 md:grid-cols-3 md:gap-4
+      lg:grid-cols-4;
+  }
+
   .tile-label {
     @apply text-center font-bold text-label text-label-fluid;
   }
