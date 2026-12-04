@@ -1,13 +1,4 @@
 #!/usr/bin/env python3
-"""Rasterise public/icons/icon.svg into opaque PNGs at 180, 192 and 512 px.
-
-The SVG is the source of truth: a background rect and one centred rect on a
-100x100 viewBox. Edges snap to whole pixels (keeping the rect centred) so the
-PNGs are pure two-colour images with sharp corners. Standard library only.
-
-Usage: python3 scripts/make-icons.py && python3 scripts/check-icons.py
-"""
-
 import struct
 import xml.etree.ElementTree as ET
 import zlib
@@ -35,7 +26,6 @@ def load_rects():
 
 
 def snap(start, length, size):
-    """Whole-pixel span for a fractional span, centred where the source is."""
     px = round(length * size)
     centre = (start + length / 2) * size
     lo = round(centre - px / 2)
@@ -60,7 +50,7 @@ def write_png(path, pixels):
         crc = zlib.crc32(kind + body) & 0xFFFFFFFF
         return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", crc)
 
-    ihdr = struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)  # 8-bit RGB
+    ihdr = struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)
     path.write_bytes(
         b"\x89PNG\r\n\x1a\n"
         + chunk(b"IHDR", ihdr)

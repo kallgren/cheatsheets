@@ -1,11 +1,4 @@
 #!/usr/bin/env python3
-"""Check the home-screen icons in public/icons against the spec (issue #8).
-
-Each icon must be an opaque RGB PNG of the right size: a centered,
-sharp-cornered ink rectangle about 44% wide and 60% tall on beige, kept
-inside the central 80% safe zone. Standard library only.
-"""
-
 import struct
 import sys
 import zlib
@@ -20,7 +13,6 @@ SAFE = 0.80
 
 
 def read_png(path):
-    """Decode an 8-bit PNG into (width, height, colour type, rows of pixels)."""
     data = path.read_bytes()
     if data[:8] != b"\x89PNG\r\n\x1a\n":
         raise ValueError("not a PNG")
