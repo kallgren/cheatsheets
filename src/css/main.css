@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+/* Palette ported by hand from OnTop's src/css/main.css (light/beige only). */
+@theme {
+  --color-page: #e8e1d1;          /* warm beige page */
+  --color-surface: #eee8da;       /* tile face */
+  --color-surface-hover: #fdfbf6; /* near-white hover */
+  --color-edge: #c6bba0;          /* tile border (resting) */
+  --color-label: #36322a;         /* tile label, body text */
+  --color-heading: #9b8f73;       /* headings, breadcrumb */
+  --color-muted: #9a917b;         /* de-emphasised text */
+}
+
+@layer base {
+  body {
+    background: var(--color-page);
+    color: var(--color-label);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@layer components {
+  /* Beige page background, for any full-screen container. */
+  .page {
+    @apply min-h-screen bg-page text-label;
+  }
+
+  /* Rounded tile, styled like OnTop's core task buttons. */
+  .tile {
+    @apply flex aspect-[2/1] w-full items-center justify-center overflow-hidden
+      rounded-2xl border-2 border-edge bg-surface px-6
+      cursor-pointer select-none touch-manipulation active:scale-[0.98]
+      transition-colors duration-100 hover:bg-surface-hover
+      [container-type:inline-size];
+  }
+
+  .tile-grid {
+    @apply mx-auto grid max-w-5xl grid-cols-2 gap-3 md:grid-cols-3 md:gap-4
+      lg:grid-cols-4;
+  }
+
+  .breadcrumb {
+    @apply mx-auto mb-4 flex min-h-5 max-w-5xl flex-wrap items-center gap-x-2
+      text-sm font-semibold text-heading;
+  }
+
+  .breadcrumb-item,
+  .breadcrumb a {
+    @apply inline-flex items-center;
+  }
+
+  .breadcrumb-icon {
+    @apply size-4;
+  }
+
+  .breadcrumb-item + .breadcrumb-item::before {
+    @apply mr-2 text-muted;
+    content: "›";
+  }
+
+  .breadcrumb a {
+    @apply underline-offset-4 hover:underline;
+  }
+
+  .tile-label {
+    @apply text-center font-bold text-label text-label-fluid;
+  }
+
+  .sheet {
+    @apply mx-auto max-w-prose;
+  }
+
+  .sheet-title {
+    @apply mb-4 text-2xl font-bold text-label;
+  }
+
+  .sheet-body {
+    @apply text-lg leading-relaxed text-label;
+  }
+
+  .sheet-body > * + * {
+    @apply mt-4;
+  }
+
+  .sheet-body :is(h3, h4, h5, h6) {
+    @apply mt-6 font-bold text-heading;
+  }
+
+  .sheet-body h3 {
+    @apply text-xl;
+  }
+
+  .sheet-body strong {
+    @apply font-bold;
+  }
+
+  .sheet-body em {
+    @apply italic;
+  }
+
+  .sheet-body ul {
+    @apply list-disc pl-6;
+  }
+
+  .sheet-body ol {
+    @apply list-decimal pl-6;
+  }
+
+  .sheet-body li + li {
+    @apply mt-1;
+  }
+
+  .sheet-body li::marker {
+    @apply text-muted;
+  }
+
+  .sheet-body a {
+    @apply font-semibold underline decoration-edge underline-offset-4
+      hover:decoration-label;
+  }
+}
+
+@utility text-label-fluid {
+  font-size: clamp(1.05rem, 7.5cqi, 2.1rem);
+}
