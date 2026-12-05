@@ -75,14 +75,6 @@
     @apply mt-2 mb-6 text-center text-3xl font-bold text-label;
   }
 
-  /* Home has no breadcrumb, so this fills the breadcrumb row and the
-     .page-title box: 16 + 56 + 40 = 28 + 16 + 8 + 36 + 24. That keeps the
-     home grid level with the category grid. */
-  .app-title {
-    @apply mt-4 mb-10 text-center text-4xl/14 font-bold tracking-wider
-      text-heading uppercase;
-  }
-
   .sheet-body {
     @apply text-lg leading-relaxed text-label;
   }

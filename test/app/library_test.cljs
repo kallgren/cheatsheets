@@ -83,7 +83,7 @@
 (deftest category-route-shows-its-cheat-sheet-tiles-in-document-order
   (is (= {:screen     :category
           :title      "🧹 Städning"
-          :breadcrumb [{:name "Home" :href "#/"}]
+          :breadcrumb [{:name "Home" :href "#/"} {:name "🧹 Städning" :href "#/städning"}]
           :tiles      [{:name "Kök" :href "#/städning/kök"}
                        {:name "Bad & dusch" :href "#/städning/bad-dusch"}
                        {:name "🧽" :href "#/städning/3"}]}

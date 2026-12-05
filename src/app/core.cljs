@@ -21,22 +21,21 @@
      ($ :path {:d "M11.3 2.6a1 1 0 0 1 1.4 0l9 8.2A.7.7 0 0 1 21.2 12H19v8a1 1 0 0 1-1 1h-4v-6h-4v6H6a1 1 0 0 1-1-1v-8H2.8a.7.7 0 0 1-.5-1.2z"})))
 
 (defui breadcrumb-nav [{:keys [crumbs]}]
-  (when (seq crumbs)
+  (if (seq crumbs)
     ($ :nav {:class "breadcrumb" :aria-label "Breadcrumb"}
        (map-indexed (fn [i {:keys [name href]}]
                       ($ :span {:key i :class "breadcrumb-item"}
                          (if (= href "#/")
                            ($ :a {:href href :aria-label name :title name} ($ house-icon))
                            ($ :a {:href href} name))))
-                    crumbs))))
+                    crumbs))
+    ($ :div {:class "breadcrumb" :aria-hidden true})))
 
 (defui grid-screen [{:keys [title breadcrumb tiles header footer]}]
   ($ :main {:class "page flex flex-col p-4 sm:p-6"}
      ($ breadcrumb-nav {:crumbs breadcrumb})
      header
-     (if title
-       ($ :h1 {:class "page-title"} title)
-       ($ :h1 {:class "app-title"} "Cheatsheets"))
+     ($ :h1 {:class "sr-only"} (or title "Cheatsheets"))
      ($ :div {:class "tile-grid"}
         (map-indexed (fn [i t] ($ tile (assoc t :key i))) tiles))
      footer))
