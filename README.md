@@ -1,6 +1,6 @@
 # Cheatsheets
 
-Quick routine instructions on your phone. A read-only companion app to On Top.
+Quick routine instructions on your phone. A read-only companion app to OnTop.
 
 ## Prerequisites
 
