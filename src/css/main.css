@@ -2,6 +2,7 @@
 
 /* Palette ported by hand from OnTop's src/css/main.css. */
 @theme {
+  --breakpoint-wide: 1200px;      /* OnTop's wide breakpoint */
   --color-page: #e8e1d1;          /* warm beige page */
   --color-surface: #eee8da;       /* tile face */
   --color-surface-hover: #fdfbf6; /* near-white hover */
@@ -184,12 +185,12 @@
     @apply px-5 py-4 text-muted;
   }
 
-  /* Keyboard-shortcuts overlay. The corner glyph only shows on wide screens,
-     where there's a keyboard to use it with. */
+  /* Keyboard-shortcuts overlay. The corner glyph copies OnTop's corner-button:
+     bare until hovered, and only on wide screens, where there's a keyboard. */
   .help-button {
-    @apply fixed top-5 right-5 z-20 hidden size-9 items-center justify-center
-      rounded-lg text-base font-bold leading-none text-muted cursor-pointer
-      transition hover:bg-edge/30 hover:text-label lg:flex;
+    @apply fixed top-7 right-7 z-20 hidden h-9 w-9 items-center justify-center
+      rounded-lg text-[16px] font-bold leading-none text-muted cursor-pointer
+      transition hover:bg-edge/30 hover:text-label wide:flex;
   }
 
   .help-backdrop {
