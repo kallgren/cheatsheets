@@ -49,7 +49,7 @@
           ($ :p {:id "paste-hint" :class "text-sm text-muted"}
              "After you edit the gist, changes can take a few minutes to show up here.")
           (when error
-            ($ :p {:id "paste-error" :role "alert" :class "text-red-800"} error))
+            ($ :p {:id "paste-error" :role "alert" :class "text-red-800 dark:text-red-300"} error))
           ($ :button {:type     "submit"
                       :class    (str field " font-bold hover:bg-surface-hover")
                       :disabled busy?}

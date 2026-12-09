@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Palette ported by hand from OnTop's src/css/main.css (light/beige only). */
+/* Palette ported by hand from OnTop's src/css/main.css. */
 @theme {
   --color-page: #e8e1d1;          /* warm beige page */
   --color-surface: #eee8da;       /* tile face */
@@ -9,6 +9,18 @@
   --color-label: #36322a;         /* tile label, body text */
   --color-heading: #9b8f73;       /* headings, breadcrumb */
   --color-muted: #9a917b;         /* de-emphasised text */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-page: #0f1828;          /* deep navy page */
+    --color-surface: #1c2942;       /* raised tile face */
+    --color-surface-hover: #253554; /* lighter hover */
+    --color-edge: #324063;          /* resting tile border */
+    --color-label: #e9eefa;         /* cool near-white text */
+    --color-heading: #7e8caa;       /* muted cool-blue headings */
+    --color-muted: #6e7c98;         /* de-emphasised text */
+  }
 }
 
 @layer base {
