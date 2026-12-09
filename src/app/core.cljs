@@ -1,5 +1,7 @@
 (ns app.core
-  (:require [app.finder :as finder]
+  (:require [app.cursor :as cursor]
+            [app.finder :as finder]
+            [app.help :as help]
             [app.hotkeys :as hotkeys]
             [app.library :as library]
             [app.revalidate :as revalidate]
@@ -14,8 +16,8 @@
 
 (def demo-sheets (rc/inline "app/demo-content.md"))
 
-(defui tile [{:keys [name href]}]
-  ($ :a {:class "tile" :href href}
+(defui tile [{:keys [name href marked?]}]
+  ($ :a {:class "tile" :href href :data-cursor (when marked? true)}
      ($ :span {:class "tile-label"} name)))
 
 (defui house-icon []
@@ -33,13 +35,13 @@
                     crumbs))
     ($ :div {:class "breadcrumb" :aria-hidden true})))
 
-(defui grid-screen [{:keys [title breadcrumb tiles header footer]}]
+(defui grid-screen [{:keys [title breadcrumb tiles mark header footer]}]
   ($ :main {:class "page flex flex-col p-4 sm:p-6"}
      ($ breadcrumb-nav {:crumbs breadcrumb})
      header
      ($ :h1 {:class "sr-only"} (or title "Cheatsheets"))
      ($ :div {:class "tile-grid"}
-        (map-indexed (fn [i t] ($ tile (assoc t :key i))) tiles))
+        (map-indexed (fn [i t] ($ tile (assoc t :key i :marked? (= i mark)))) tiles))
      footer))
 
 (defui app [{:keys [demo]}]
@@ -51,13 +53,15 @@
         _        (revalidate/use-revalidate {:config config :on-cache state/cache!})
         {:keys [prompt? source shows text]} (sync/initial-state {:config config :cache cache :demo demo})
         screen   (library/screen text route)
-        sheets   (uix/use-memo #(library/sheets text) [text])]
+        sheets   (uix/use-memo #(library/sheets text) [text])
+        mark     (cursor/use-grid-cursor {:tiles (:tiles screen) :route route})]
     ($ :<>
        ($ finder/finder {:sheets sheets})
+       ($ help/view)
        (case (:screen screen)
          :sheet ($ sheet/sheet-screen screen ($ breadcrumb-nav {:crumbs (:breadcrumb screen)}))
          ($ grid-screen
-            (cond-> screen
+            (cond-> (assoc screen :mark mark)
               (= :home (:screen screen))
               (assoc :header (when (or prompt? pasting?)
                                ($ source-view/paste-prompt {:config    config

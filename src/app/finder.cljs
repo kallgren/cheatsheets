@@ -1,11 +1,12 @@
 (ns app.finder
   "Cmd-K / Ctrl-K dialog for jumping to a Cheat Sheet by name."
   (:require [app.fuzzy :as fuzzy]
+            [app.keymap :as keymap]
             [uix.core :as uix :refer [defui $]]))
 
 (defn- shortcut? [e]
   (and (or (.-metaKey e) (.-ctrlKey e))
-       (= "k" (.toLowerCase (.-key e)))))
+       (= (keymap/key-of :find) (.toLowerCase (.-key e)))))
 
 (defui highlighted [{:keys [text indices]}]
   (let [hits (set indices)]

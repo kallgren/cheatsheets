@@ -9,6 +9,7 @@
   --color-label: #36322a;         /* tile label, body text */
   --color-heading: #9b8f73;       /* headings, breadcrumb */
   --color-muted: #9a917b;         /* de-emphasised text */
+  --color-cursor: #60a5fa;        /* keyboard Cursor ring */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -20,6 +21,7 @@
     --color-label: #e9eefa;         /* cool near-white text */
     --color-heading: #7e8caa;       /* muted cool-blue headings */
     --color-muted: #6e7c98;         /* de-emphasised text */
+    --color-cursor: #8cc2ff;        /* brighter ring to pop on navy */
   }
 }
 
@@ -45,6 +47,11 @@
       cursor-pointer select-none touch-manipulation active:scale-[0.98]
       transition-colors duration-100 hover:bg-surface-hover
       [container-type:inline-size];
+  }
+
+  /* The keyboard Cursor: the hover face plus a ring, as in OnTop. */
+  .tile[data-cursor] {
+    @apply bg-surface-hover ring-2 ring-cursor;
   }
 
   .tile-grid {
@@ -175,6 +182,49 @@
 
   .finder-empty {
     @apply px-5 py-4 text-muted;
+  }
+
+  /* Keyboard-shortcuts overlay. The corner glyph only shows on wide screens,
+     where there's a keyboard to use it with. */
+  .help-button {
+    @apply fixed top-5 right-5 z-20 hidden size-9 items-center justify-center
+      rounded-lg text-base font-bold leading-none text-muted cursor-pointer
+      transition hover:bg-edge/30 hover:text-label lg:flex;
+  }
+
+  .help-backdrop {
+    @apply fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6;
+  }
+
+  .help {
+    @apply relative flex max-h-full w-full max-w-md flex-col gap-6
+      overflow-y-auto rounded-2xl border-2 border-edge bg-surface px-9 py-8
+      shadow-xl;
+  }
+
+  .help-close {
+    @apply absolute top-4 right-4 flex size-8 items-center justify-center
+      rounded-full text-lg leading-none text-muted cursor-pointer transition
+      hover:bg-edge/30;
+  }
+
+  .help-title {
+    @apply text-[15px] font-bold uppercase tracking-[0.2em] text-heading;
+  }
+
+  .help-group {
+    @apply mb-1 text-[11px] font-bold uppercase tracking-[0.18em] text-muted;
+  }
+
+  .help-row {
+    @apply flex items-center justify-between gap-6 py-1.5 text-[15px]
+      font-medium text-label;
+  }
+
+  .key-cap {
+    @apply inline-flex min-w-7 items-center justify-center rounded-md border
+      border-b-[3px] border-edge bg-surface-hover px-2 py-1 font-mono text-xs
+      font-semibold text-muted;
   }
 }
 
