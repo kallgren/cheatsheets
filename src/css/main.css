@@ -140,9 +140,9 @@
   }
 
   /* Cmd-K finder. */
+  /* Transparent: it only positions the finder and catches outside clicks. */
   .finder-backdrop {
-    @apply fixed inset-0 z-50 flex items-start justify-center bg-black/30 px-4
-      pt-[12vh];
+    @apply fixed inset-0 z-50 flex items-start justify-center px-4 pt-[12vh];
   }
 
   .finder {
