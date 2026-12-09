@@ -1,5 +1,6 @@
 (ns app.core
   (:require [app.finder :as finder]
+            [app.hotkeys :as hotkeys]
             [app.library :as library]
             [app.revalidate :as revalidate]
             [app.router :as router]
@@ -46,6 +47,7 @@
         config   (state/use-subscribe :config)
         cache    (state/use-subscribe :cache)
         pasting? (state/use-subscribe :pasting?)
+        _        (hotkeys/use-hotkeys)
         _        (revalidate/use-revalidate {:config config :on-cache state/cache!})
         {:keys [prompt? source shows text]} (sync/initial-state {:config config :cache cache :demo demo})
         screen   (library/screen text route)
