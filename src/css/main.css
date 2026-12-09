@@ -131,6 +131,51 @@
     @apply font-semibold underline decoration-edge underline-offset-4
       hover:decoration-label;
   }
+
+  /* Cmd-K finder. */
+  .finder-backdrop {
+    @apply fixed inset-0 z-50 flex items-start justify-center bg-black/30 px-4
+      pt-[12vh];
+  }
+
+  .finder {
+    @apply flex max-h-[70vh] w-full max-w-xl flex-col overflow-hidden
+      rounded-2xl border-2 border-edge bg-surface shadow-2xl;
+  }
+
+  .finder-input {
+    @apply w-full border-b-2 border-edge bg-transparent px-5 py-4 text-lg
+      text-label placeholder:text-muted outline-none;
+  }
+
+  .finder-results {
+    @apply overflow-y-auto p-2;
+  }
+
+  .finder-result {
+    @apply flex cursor-pointer items-baseline justify-between gap-4 rounded-lg
+      px-3 py-2;
+  }
+
+  .finder-result[aria-selected="true"] {
+    @apply bg-surface-hover;
+  }
+
+  .finder-name {
+    @apply font-semibold text-label;
+  }
+
+  .finder-hit {
+    @apply bg-transparent text-heading underline underline-offset-4;
+  }
+
+  .finder-category {
+    @apply shrink-0 text-sm text-muted;
+  }
+
+  .finder-empty {
+    @apply px-5 py-4 text-muted;
+  }
 }
 
 @utility text-label-fluid {

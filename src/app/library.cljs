@@ -87,3 +87,12 @@
       (and category (nil? s)) (category-screen category)
       (and sheet (empty? more)) (sheet-screen category sheet)
       :else (home-screen all-categories))))
+
+(defn sheets
+  "Every Cheat Sheet in document order, with its Category's name and its href."
+  [text]
+  (vec (for [category (with-slugs (categories text))
+             sheet    (with-slugs (:sheets category))]
+         {:name     (:name sheet)
+          :category (:name category)
+          :href     (href (:slug category) (:slug sheet))})))

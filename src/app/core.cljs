@@ -1,5 +1,6 @@
 (ns app.core
-  (:require [app.library :as library]
+  (:require [app.finder :as finder]
+            [app.library :as library]
             [app.revalidate :as revalidate]
             [app.router :as router]
             [app.sheet :as sheet]
@@ -47,20 +48,23 @@
         pasting? (state/use-subscribe :pasting?)
         _        (revalidate/use-revalidate {:config config :on-cache state/cache!})
         {:keys [prompt? source shows text]} (sync/initial-state {:config config :cache cache :demo demo})
-        screen   (library/screen text route)]
-    (case (:screen screen)
-      :sheet ($ sheet/sheet-screen screen ($ breadcrumb-nav {:crumbs (:breadcrumb screen)}))
-      ($ grid-screen
-         (cond-> screen
-           (= :home (:screen screen))
-           (assoc :header (when (or prompt? pasting?)
-                            ($ source-view/paste-prompt {:config    config
-                                                         :on-done   state/connect!
-                                                         :on-cancel (when pasting? state/close-prompt!)}))
-                  :footer (when-not (or prompt? pasting?)
-                            ($ source-view/footer {:source  source
-                                                   :shows   shows
-                                                   :on-open state/open-prompt!}))))))))
+        screen   (library/screen text route)
+        sheets   (uix/use-memo #(library/sheets text) [text])]
+    ($ :<>
+       ($ finder/finder {:sheets sheets})
+       (case (:screen screen)
+         :sheet ($ sheet/sheet-screen screen ($ breadcrumb-nav {:crumbs (:breadcrumb screen)}))
+         ($ grid-screen
+            (cond-> screen
+              (= :home (:screen screen))
+              (assoc :header (when (or prompt? pasting?)
+                               ($ source-view/paste-prompt {:config    config
+                                                            :on-done   state/connect!
+                                                            :on-cancel (when pasting? state/close-prompt!)}))
+                     :footer (when-not (or prompt? pasting?)
+                               ($ source-view/footer {:source  source
+                                                      :shows   shows
+                                                      :on-open state/open-prompt!})))))))))
 
 (defonce root
   (uix.dom/create-root (js/document.getElementById "app")))

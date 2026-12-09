@@ -118,3 +118,8 @@
   (is (= "First body."
          (:body (library/screen "# Cleaning\n## Kitchen\nFirst body.\n## kitchen!\nSecond body.\n"
                                 ["cleaning" "kitchen"])))))
+
+(deftest sheets-lists-every-sheet-with-its-category-and-href
+  (is (= [{:name "Kitchen" :category "🧹 Cleaning" :href "#/cleaning/kitchen"}
+          {:name "Towels" :category "Washing" :href "#/washing/towels"}]
+         (library/sheets "# 🧹 Cleaning\n## Kitchen\nWipe.\n# Washing\n## Towels\n60 degrees.\n"))))
